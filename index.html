@@ -8733,13 +8733,13 @@ const music = {
   /* страховка: первый запрос потока иногда обрывается — до 3 перезапусков */
   kick(a, src, tryN){
     if(this.cur !== src || a !== this.el) return;
-    try{ a.load(); }catch(e){}
+    if(tryN > 0){ try{ a.load(); }catch(e){} }
     try{ const pr = a.play(); if(pr && pr.catch) pr.catch(() => {}); }catch(e){}
-    if(tryN >= 3) return;
+    if(tryN >= 2) return;
     setTimeout(() => {
       if(this.cur !== src || a !== this.el) return;
-      if(a.readyState < 2) this.kick(a, src, tryN + 1);
-    }, 2200);
+      if(a.readyState < 1) this.kick(a, src, tryN + 1);
+    }, 3500);
   },
   unlock(){
     if(this.unlocked) return;
