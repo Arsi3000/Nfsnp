@@ -8606,6 +8606,17 @@ const audio = {
       if(ctx.state === 'suspended') ctx.resume().catch(() => {});
     }catch(e){ this.ctx = null; this.ready = false; }
   },
+  /* страховка: первый запрос потока иногда обрывается — до 3 перезапусков */
+  kick(a, src, tryN){
+    if(this.cur !== src || a !== this.el) return;
+    try{ a.load(); }catch(e){}
+    try{ const pr = a.play(); if(pr && pr.catch) pr.catch(() => {}); }catch(e){}
+    if(tryN >= 3) return;
+    setTimeout(() => {
+      if(this.cur !== src || a !== this.el) return;
+      if(a.readyState < 2) this.kick(a, src, tryN + 1);
+    }, 2200);
+  },
   unlock(){
     if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   },
@@ -8727,8 +8738,7 @@ const music = {
     const old = this.el;
     const a = this.el = this.create(src);
     this.cur = src;
-    try{ a.load(); }catch(e){}
-    try{ const pr = a.play(); if(pr && pr.catch) pr.catch(() => {}); }catch(e){}
+    this.kick(a, src, 0);
     if(old){ try{ old.pause(); old.removeAttribute('src'); old.load(); }catch(e){} }
   },
   unlock(){
