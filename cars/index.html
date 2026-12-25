@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пакет машин — 13 моделей GLB</title>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.161.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.161.0/examples/jsm/"}}
+</script>
+<style>
+  :root{--ink:#05070d;--panel:#0d1420;--panel2:#131c2b;--line:rgba(140,190,255,.16);
+        --txt:#e9f1ff;--dim:#8ea3c0;--cyan:#25e5ff;--amber:#ffb422;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--txt);font-family:"Segoe UI",Roboto,Arial,sans-serif;
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 64px}
+  h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.02em;margin-bottom:8px}
+  .lede{color:var(--dim);max-width:70ch;margin-bottom:22px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;
+       background:var(--panel2);border:1px solid var(--line);color:var(--txt);text-decoration:none;
+       font-weight:600;font-size:14px;transition:.15s}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.primary{background:linear-gradient(180deg,#1b6cff,#0a4bd6);border-color:#3a86ff}
+  .btn.primary:hover{color:#fff;filter:brightness(1.1)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+        display:flex;flex-direction:column}
+  .card canvas{width:100%;height:190px;display:block;background:#171c26;cursor:grab;touch-action:none}
+  .card canvas:active{cursor:grabbing}
+  .card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .num{color:var(--cyan);font-weight:700;font-size:13px;letter-spacing:.06em}
+  .name{font-weight:700;font-size:16px}
+  .descr{color:var(--dim);font-size:13px;flex:1}
+  .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#6f86a3;
+        font-family:Consolas,monospace;border-top:1px solid var(--line);padding-top:9px;margin-top:4px}
+  .meta b{color:#a9c0dc;font-weight:600}
+  .credit{font-size:11px;color:#7f93ae;font-family:Consolas,monospace;margin-top:2px}
+  code{font-family:Consolas,monospace;font-size:12px;background:#0a1018;border:1px solid var(--line);
+       padding:2px 6px;border-radius:5px;color:#bfd4ee}
+  table{width:100%;border-collapse:collapse;margin-top:34px;font-size:13px}
+  caption{text-align:left;color:var(--dim);padding-bottom:10px;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:#9db4d2;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  td.f{white-space:nowrap;font-family:Consolas,monospace;color:var(--cyan);font-size:12px}
+  td.n{white-space:nowrap;font-family:Consolas,monospace;text-align:right}
+  .note{margin-top:22px;padding:14px 16px;border-left:3px solid var(--amber);background:#11161f;
+        border-radius:0 10px 10px 0;color:#c3d2e6;font-size:13.5px}
+  footer{margin-top:36px;color:#5d728c;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Пакет машин — 13 моделей GLB</h1>
+  <p class="lede">Десять кузовов из generic passenger car pack плюс три лицензированных NFS-модели — тринадцать отдельных файлов.
+     Каждая машина выровнена: стоит в начале координат, на земле (низ = 0), длинной осью по Z,
+     носом в +Z. Колёса привязаны к кузову как отдельные узлы. Сжатие: Draco + WebP 1024.</p>
+
+  <div class="bar">
+    <a class="btn primary" href="cars_glb_pack.zip" download>Скачать все 13 · ZIP · 7,3 МБ</a>
+    <a class="btn" href="cars.csv" download>Таблица CSV</a>
+    <a class="btn" href="#table">Таблица на странице</a>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <table id="table">
+    <caption>Что в каком файле</caption>
+    <thead><tr><th>Файл</th><th>Машина</th><th>Что это</th><th>Треуг.</th><th>Текстур</th><th>Вес</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div class="note">
+    <b>Как подключать.</b> Все модели уже в метрах (седан ≈ 4,4 м в длину), низ на нуле,
+    нос смотрит в +Z — можно ставить на дорогу без доворотов. Текстуры внутри GLB (WebP),
+    геометрия сжата Draco, поэтому в three.js нужен <code>DRACOLoader</code>.
+    Скриншоты ниже — те же файлы, что в архиве.
+  </div>
+
+  <div class="note" style="border-left-color:#ff3b6b">
+    <b>Лицензии.</b> Кузова 01–10 — из бесплатного пакета generic passenger car pack.
+    Модели 11–13 — работа <a href="https://sketchfab.com/ddiaz-design" style="color:#25e5ff">Ddiaz Design</a>
+    с Sketchfab под лицензией <b>CC-BY-NC-SA-4.0</b>: атрибуция обязательна, коммерческое
+    использование запрещено, производные — под той же лицензией. В коммерческий проект их брать нельзя.
+  </div>
+
+  <footer>generic passenger car pack + 3 NFS-модели → 13 × GLB · Draco + WebP · собрано автоматически</footer>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const CARS = [{"n": "01", "file": "01_compact_hatchback.glb", "name": "Компактный хэтчбек", "desc": "Городской 5-дверный хэтчбек класса B, короткая база, высокий кузов. Цвет — бирюзовый.", "tris": "6 179", "tex": 5, "kb": 371}, {"n": "02", "file": "02_coupe.glb", "name": "Купе", "desc": "Двухдверное купе/седан в стиле 90-х, длинный капот, покатая крыша. Синий.", "tris": "5 052", "tex": 5, "kb": 351}, {"n": "03", "file": "03_hatchback.glb", "name": "Хэтчбек", "desc": "5-дверный хэтчбек гольф-класса, практичный семейный кузов. Жёлтый.", "tris": "5 674", "tex": 5, "kb": 365}, {"n": "04", "file": "04_minivan.glb", "name": "Минивэн", "desc": "Однообъёмный минивэн на 7 мест, высокая крыша, сдвижные двери. Тёмно-красный.", "tris": "6 222", "tex": 5, "kb": 350}, {"n": "05", "file": "05_offroad.glb", "name": "Внедорожник", "desc": "Рамный внедорожник в стиле Jeep Wrangler: короткая база, запаска на двери, большие колёса. Оливковый.", "tris": "5 418", "tex": 5, "kb": 333}, {"n": "06", "file": "06_pickup.glb", "name": "Пикап", "desc": "Двухрядный пикап с открытым грузовым кузовом. Зелёный.", "tris": "5 750", "tex": 5, "kb": 343}, {"n": "07", "file": "07_sedan.glb", "name": "Седан", "desc": "Классический 4-дверный седан бизнес-класса. Бежево-золотистый.", "tris": "5 938", "tex": 5, "kb": 357}, {"n": "08", "file": "08_sport_car.glb", "name": "Спорткар", "desc": "Низкий среднемоторный суперкар с антикрылом, очень низкая посадка. Красный.", "tris": "6 268", "tex": 5, "kb": 374}, {"n": "09", "file": "09_suv.glb", "name": "SUV / кроссовер", "desc": "Полноразмерный SUV с высокой посадкой и большими колёсами. Тёмно-серый.", "tris": "6 783", "tex": 5, "kb": 346}, {"n": "10", "file": "10_wagon.glb", "name": "Универсал", "desc": "Универсал с длинной крышей и большим багажником. Светло-зелёный.", "tris": "5 798", "tex": 5, "kb": 351}, {"n": "11", "file": "11_nissan_350z_rwb.glb", "name": "Ниссан 350Z (RWB)", "desc": "Nissan 350Z с обвесом Rocket Bunny из NFS Underground 2 — зелёный с фиолетовыми языками пламени. Тюнингованный кузов, красный салон.", "tris": "67 030", "tex": 42, "kb": 1603, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0"}, {"n": "12", "file": "12_bmw_m3_e46_gtr.glb", "name": "BMW M3 E46 GTR", "desc": "BMW M3 E46 GTR из NFS Most Wanted — синий с серебряной ливреей, широкий обвес и антикрыло на стойках.", "tris": "55 597", "tex": 32, "kb": 961, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0"}, {"n": "13", "file": "13_nissan_skyline_r34.glb", "name": "Скайлайн R34", "desc": "Nissan Skyline R34 GT-R Эдди из NFS Underground — оранжево-песочная ливрея, широкие арки, большое антикрыло.", "tris": "57 367", "tex": 38, "kb": 2481, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0"}];
+
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://unpkg.com/three@0.161.0/examples/jsm/libs/draco/');
+const loader = new GLTFLoader().setDRACOLoader(draco);
+
+// общий рендерер-контекст на карточку создаём лениво
+const grid = document.getElementById('grid');
+const tbody = document.getElementById('tbody');
+
+CARS.forEach(c => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <canvas></canvas>
+    <div class="body">
+      <div class="row"><span class="num">${c.n}</span><span class="meta" style="border:0;padding:0;margin:0">${c.kb} КБ</span></div>
+      <div class="name">${c.name}</div>
+      <div class="descr">${c.desc}</div>
+      <div class="meta"><span><b>${c.tris}</b> треуг.</span><span><b>${c.tex}</b> текстур</span><span>${c.file}</span></div>
+      ${c.credit ? `<div class="credit">${c.credit}</div>` : ''}
+    </div>`;
+  grid.appendChild(card);
+
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="f">${c.file}</td><td>${c.name}${c.credit?`<div class="credit">${c.credit}</div>`:''}</td>
+                  <td>${c.desc}</td><td class="n">${c.tris}</td><td class="n">${c.tex}</td><td class="n">${c.kb} КБ</td>`;
+  tbody.appendChild(tr);
+
+  setupCanvas(card.querySelector('canvas'), c.file);
+});
+
+function setupCanvas(canvas, file){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = canvas.clientWidth || 320, H = 190;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(W, H, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x171c26);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.05).texture;
+
+  const cam = new THREE.PerspectiveCamera(30, W/H, 0.05, 200);
+  cam.position.set(5.2, 2.6, 6.4);
+  cam.lookAt(0, 0.7, 0);
+
+  // «пол» — лёгкая сетка, чтобы видеть, что модель стоит на нуле
+  const grid3 = new THREE.GridHelper(10, 10, 0x2a3547, 0x1e2735);
+  grid3.position.y = 0.001;
+  scene.add(grid3);
+
+  let angle = 0.62, elev = 0.30, dragging = false, lx = 0, ly = 0, auto = true;
+  const fit = obj => {
+    const box = new THREE.Box3().setFromObject(obj);
+    const size = box.getSize(new THREE.Vector3());
+    const r = Math.max(size.x, size.y, size.z);
+    const d = r * 2.15;
+    cam.position.set(Math.sin(angle)*Math.cos(elev)*d, Math.sin(elev)*d + size.y*0.45,
+                     Math.cos(angle)*Math.cos(elev)*d);
+    cam.lookAt(0, size.y*0.45, 0);
+  };
+  let model = null;
+
+  loader.load(file, g => {
+    model = g.scene;
+    scene.add(model);
+    fit(model);
+    renderer.render(scene, cam);
+  }, undefined, () => {});
+
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; auto = false; lx = e.clientX; ly = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging || !model) return;
+    angle -= (e.clientX - lx) * 0.012;
+    elev = Math.max(-0.1, Math.min(1.2, elev + (e.clientY - ly) * 0.006));
+    lx = e.clientX; ly = e.clientY;
+    fit(model); renderer.render(scene, cam);
+  });
+
+  let visible = false;
+  new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting),
+                           {threshold: 0.05}).observe(canvas);
+
+  let last = 0;
+  (function loop(t){
+    requestAnimationFrame(loop);
+    if (!visible) return;
+    if (t - last < 60) return;      // ~16 fps, экономим батарею
+    last = t;
+    if (auto && model) { angle += 0.006; fit(model); }
+    if (model) renderer.render(scene, cam);
+  })(0);
+}
+</script>
+</body>
+</html>
