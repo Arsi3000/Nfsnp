@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Пакет машин — 13 моделей GLB</title>
+<title>Пакет машин — 14 моделей GLB</title>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.161.0/build/three.module.js",
 "three/addons/":"https://unpkg.com/three@0.161.0/examples/jsm/"}}
@@ -37,6 +37,10 @@
   .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#6f86a3;
         font-family:Consolas,monospace;border-top:1px solid var(--line);padding-top:9px;margin-top:4px}
   .meta b{color:#a9c0dc;font-weight:600}
+  td a.dl{color:#25e5ff;font-family:Consolas,monospace;font-size:12px;text-decoration:none}
+  td a.dl:hover{text-decoration:underline}
+  .dl2{font-size:12px;color:#25e5ff;text-decoration:none;margin-top:6px}
+  .dl2:hover{text-decoration:underline}
   .credit{font-size:11px;color:#7f93ae;font-family:Consolas,monospace;margin-top:2px}
   code{font-family:Consolas,monospace;font-size:12px;background:#0a1018;border:1px solid var(--line);
        padding:2px 6px;border-radius:5px;color:#bfd4ee}
@@ -53,13 +57,13 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Пакет машин — 13 моделей GLB</h1>
-  <p class="lede">Десять кузовов из generic passenger car pack плюс три лицензированных NFS-модели — тринадцать отдельных файлов.
+  <h1>Пакет машин — 14 моделей GLB</h1>
+  <p class="lede">Десять кузовов из generic passenger car pack плюс четыре модели со Sketchfab — четырнадцать отдельных файлов.
      Каждая машина выровнена: стоит в начале координат, на земле (низ = 0), длинной осью по Z,
      носом в +Z. Колёса привязаны к кузову как отдельные узлы. Сжатие: Draco + WebP 1024.</p>
 
   <div class="bar">
-    <a class="btn primary" href="cars_glb_pack.zip" download>Скачать все 13 · ZIP · 7,3 МБ</a>
+    <a class="btn primary" href="cars_glb_pack.zip" download>Скачать все 14 · ZIP · 11,3 МБ</a>
     <a class="btn" href="cars.csv" download>Таблица CSV</a>
     <a class="btn" href="#table">Таблица на странице</a>
   </div>
@@ -68,7 +72,7 @@
 
   <table id="table">
     <caption>Что в каком файле</caption>
-    <thead><tr><th>Файл</th><th>Машина</th><th>Что это</th><th>Треуг.</th><th>Текстур</th><th>Вес</th></tr></thead>
+    <thead><tr><th>Файл</th><th>Машина</th><th>Что это</th><th>Треуг.</th><th>Текстур</th><th>Вес</th><th>Ссылка на файл</th></tr></thead>
     <tbody id="tbody"></tbody>
   </table>
 
@@ -95,7 +99,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const CARS = [{"n": "01", "file": "01_compact_hatchback.glb", "name": "Компактный хэтчбек", "desc": "Городской 5-дверный хэтчбек класса B, короткая база, высокий кузов. Цвет — бирюзовый.", "tris": "6 179", "tex": 5, "kb": 371}, {"n": "02", "file": "02_coupe.glb", "name": "Купе", "desc": "Двухдверное купе/седан в стиле 90-х, длинный капот, покатая крыша. Синий.", "tris": "5 052", "tex": 5, "kb": 351}, {"n": "03", "file": "03_hatchback.glb", "name": "Хэтчбек", "desc": "5-дверный хэтчбек гольф-класса, практичный семейный кузов. Жёлтый.", "tris": "5 674", "tex": 5, "kb": 365}, {"n": "04", "file": "04_minivan.glb", "name": "Минивэн", "desc": "Однообъёмный минивэн на 7 мест, высокая крыша, сдвижные двери. Тёмно-красный.", "tris": "6 222", "tex": 5, "kb": 350}, {"n": "05", "file": "05_offroad.glb", "name": "Внедорожник", "desc": "Рамный внедорожник в стиле Jeep Wrangler: короткая база, запаска на двери, большие колёса. Оливковый.", "tris": "5 418", "tex": 5, "kb": 333}, {"n": "06", "file": "06_pickup.glb", "name": "Пикап", "desc": "Двухрядный пикап с открытым грузовым кузовом. Зелёный.", "tris": "5 750", "tex": 5, "kb": 343}, {"n": "07", "file": "07_sedan.glb", "name": "Седан", "desc": "Классический 4-дверный седан бизнес-класса. Бежево-золотистый.", "tris": "5 938", "tex": 5, "kb": 357}, {"n": "08", "file": "08_sport_car.glb", "name": "Спорткар", "desc": "Низкий среднемоторный суперкар с антикрылом, очень низкая посадка. Красный.", "tris": "6 268", "tex": 5, "kb": 374}, {"n": "09", "file": "09_suv.glb", "name": "SUV / кроссовер", "desc": "Полноразмерный SUV с высокой посадкой и большими колёсами. Тёмно-серый.", "tris": "6 783", "tex": 5, "kb": 346}, {"n": "10", "file": "10_wagon.glb", "name": "Универсал", "desc": "Универсал с длинной крышей и большим багажником. Светло-зелёный.", "tris": "5 798", "tex": 5, "kb": 351}, {"n": "11", "file": "11_nissan_350z_rwb.glb", "name": "Ниссан 350Z (RWB)", "desc": "Nissan 350Z с обвесом Rocket Bunny из NFS Underground 2 — зелёный с фиолетовыми языками пламени. Тюнингованный кузов, красный салон.", "tris": "67 030", "tex": 42, "kb": 1603, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0"}, {"n": "12", "file": "12_bmw_m3_e46_gtr.glb", "name": "BMW M3 E46 GTR", "desc": "BMW M3 E46 GTR из NFS Most Wanted — синий с серебряной ливреей, широкий обвес и антикрыло на стойках.", "tris": "55 597", "tex": 32, "kb": 961, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0"}, {"n": "13", "file": "13_nissan_skyline_r34.glb", "name": "Скайлайн R34", "desc": "Nissan Skyline R34 GT-R Эдди из NFS Underground — оранжево-песочная ливрея, широкие арки, большое антикрыло.", "tris": "57 367", "tex": 38, "kb": 2481, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0"}];
+const CARS = [{"n": "01", "file": "01_compact_hatchback.glb", "name": "Компактный хэтчбек", "desc": "Городской 5-дверный хэтчбек класса B, короткая база, высокий кузов. Цвет — бирюзовый.", "tris": "6 179", "tex": 5, "kb": 371, "url": "https://arsi3000.github.io/Nfsnp/cars/01_compact_hatchback.glb"}, {"n": "02", "file": "02_coupe.glb", "name": "Купе", "desc": "Двухдверное купе/седан в стиле 90-х, длинный капот, покатая крыша. Синий.", "tris": "5 052", "tex": 5, "kb": 351, "url": "https://arsi3000.github.io/Nfsnp/cars/02_coupe.glb"}, {"n": "03", "file": "03_hatchback.glb", "name": "Хэтчбек", "desc": "5-дверный хэтчбек гольф-класса, практичный семейный кузов. Жёлтый.", "tris": "5 674", "tex": 5, "kb": 365, "url": "https://arsi3000.github.io/Nfsnp/cars/03_hatchback.glb"}, {"n": "04", "file": "04_minivan.glb", "name": "Минивэн", "desc": "Однообъёмный минивэн на 7 мест, высокая крыша, сдвижные двери. Тёмно-красный.", "tris": "6 222", "tex": 5, "kb": 350, "url": "https://arsi3000.github.io/Nfsnp/cars/04_minivan.glb"}, {"n": "05", "file": "05_offroad.glb", "name": "Внедорожник", "desc": "Рамный внедорожник в стиле Jeep Wrangler: короткая база, запаска на двери, большие колёса. Оливковый.", "tris": "5 418", "tex": 5, "kb": 333, "url": "https://arsi3000.github.io/Nfsnp/cars/05_offroad.glb"}, {"n": "06", "file": "06_pickup.glb", "name": "Пикап", "desc": "Двухрядный пикап с открытым грузовым кузовом. Зелёный.", "tris": "5 750", "tex": 5, "kb": 343, "url": "https://arsi3000.github.io/Nfsnp/cars/06_pickup.glb"}, {"n": "07", "file": "07_sedan.glb", "name": "Седан", "desc": "Классический 4-дверный седан бизнес-класса. Бежево-золотистый.", "tris": "5 938", "tex": 5, "kb": 357, "url": "https://arsi3000.github.io/Nfsnp/cars/07_sedan.glb"}, {"n": "08", "file": "08_sport_car.glb", "name": "Спорткар", "desc": "Низкий среднемоторный суперкар с антикрылом, очень низкая посадка. Красный.", "tris": "6 268", "tex": 5, "kb": 374, "url": "https://arsi3000.github.io/Nfsnp/cars/08_sport_car.glb"}, {"n": "09", "file": "09_suv.glb", "name": "SUV / кроссовер", "desc": "Полноразмерный SUV с высокой посадкой и большими колёсами. Тёмно-серый.", "tris": "6 783", "tex": 5, "kb": 346, "url": "https://arsi3000.github.io/Nfsnp/cars/09_suv.glb"}, {"n": "10", "file": "10_wagon.glb", "name": "Универсал", "desc": "Универсал с длинной крышей и большим багажником. Светло-зелёный.", "tris": "5 798", "tex": 5, "kb": 351, "url": "https://arsi3000.github.io/Nfsnp/cars/10_wagon.glb"}, {"n": "11", "file": "11_nissan_350z_rwb.glb", "name": "Ниссан 350Z (RWB)", "desc": "Nissan 350Z с обвесом Rocket Bunny из NFS Underground 2 — зелёный с фиолетовыми языками пламени. Тюнингованный кузов, красный салон.", "tris": "67 030", "tex": 42, "kb": 1603, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0", "url": "https://arsi3000.github.io/Nfsnp/cars/11_nissan_350z_rwb.glb"}, {"n": "12", "file": "12_bmw_m3_e46_gtr.glb", "name": "BMW M3 E46 GTR", "desc": "BMW M3 E46 GTR из NFS Most Wanted — синий с серебряной ливреей, широкий обвес и антикрыло на стойках.", "tris": "55 597", "tex": 32, "kb": 961, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0", "url": "https://arsi3000.github.io/Nfsnp/cars/12_bmw_m3_e46_gtr.glb"}, {"n": "13", "file": "13_nissan_skyline_r34.glb", "name": "Скайлайн R34", "desc": "Nissan Skyline R34 GT-R Эдди из NFS Underground — оранжево-песочная ливрея, широкие арки, большое антикрыло.", "tris": "57 367", "tex": 38, "kb": 2481, "credit": "Ddiaz Design · CC-BY-NC-SA-4.0", "url": "https://arsi3000.github.io/Nfsnp/cars/13_nissan_skyline_r34.glb"}, {"n": "14", "file": "14_toyota_supra_a80.glb", "name": "Toyota Supra A80", "desc": "Toyota Supra Mk4 с широким обвесом и большим антикрылом, белый кузов и красный салон. Модель dekztrax со Sketchfab.", "tris": "1 081 729", "tex": 8, "kb": 2987, "url": "https://arsi3000.github.io/Nfsnp/cars/14_toyota_supra_a80.glb", "credit": "dekztrax · Sketchfab"}];
 
 const draco = new DRACOLoader();
 draco.setDecoderPath('https://unpkg.com/three@0.161.0/examples/jsm/libs/draco/');
@@ -116,12 +120,14 @@ CARS.forEach(c => {
       <div class="descr">${c.desc}</div>
       <div class="meta"><span><b>${c.tris}</b> треуг.</span><span><b>${c.tex}</b> текстур</span><span>${c.file}</span></div>
       ${c.credit ? `<div class="credit">${c.credit}</div>` : ''}
+      <a class="dl2" href="${c.url}" download>скачать .glb</a>
     </div>`;
   grid.appendChild(card);
 
   const tr = document.createElement('tr');
   tr.innerHTML = `<td class="f">${c.file}</td><td>${c.name}${c.credit?`<div class="credit">${c.credit}</div>`:''}</td>
-                  <td>${c.desc}</td><td class="n">${c.tris}</td><td class="n">${c.tex}</td><td class="n">${c.kb} КБ</td>`;
+                  <td>${c.desc}</td><td class="n">${c.tris}</td><td class="n">${c.tex}</td><td class="n">${c.kb} КБ</td>
+                  <td><a class="dl" href="${c.url}" download>${c.file}</a></td>`;
   tbody.appendChild(tr);
 
   setupCanvas(card.querySelector('canvas'), c.file);
