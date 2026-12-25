@@ -8708,8 +8708,9 @@ const music = {
   start(){ if(!this.tickId) this.tickId = setInterval(() => this.tick(), 80); },
   tick(){ if(this.el && this.cur) this.el.volume = this.level(); },
   create(src){
-    const a = new Audio(src);
+    const a = new Audio();
     a.loop = true; a.preload = 'auto'; a.volume = this.level();
+    a.src = src;
     a.addEventListener('error', () => { this.failed[src] = true; if(this.cur === src){ this.cur = ''; } });
     return a;
   },
@@ -8726,6 +8727,7 @@ const music = {
     const old = this.el;
     const a = this.el = this.create(src);
     this.cur = src;
+    try{ a.load(); }catch(e){}
     try{ const pr = a.play(); if(pr && pr.catch) pr.catch(() => {}); }catch(e){}
     if(old){ try{ old.pause(); old.removeAttribute('src'); old.load(); }catch(e){} }
   },
