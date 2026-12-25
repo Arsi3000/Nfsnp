@@ -657,6 +657,7 @@
     </div>
     <div class="set-body">
       <div class="set-row"><span>общая громкость</span><input type="range" id="sMaster" min="0" max="100" step="1"><b id="sMasterV">80</b></div>
+      <div class="set-row"><span>музыка</span><input type="range" id="sMusic" min="0" max="100" step="1"><b id="sMusicV">70</b></div>
       <div class="set-row"><span>двигатель</span><input type="range" id="sEngine" min="0" max="100" step="1"><b id="sEngineV">100</b></div>
       <div class="set-row"><span>шины и ветер</span><input type="range" id="sTires" min="0" max="100" step="1"><b id="sTiresV">100</b></div>
       <div class="set-row"><span>качество графики</span><div class="chip-row" id="sQuality">
@@ -8692,6 +8693,65 @@ const audio = {
 };
 
 /* =====================================================================
+   7b. МУЗЫКА (файлы из папки audio/, обычный HTMLAudioElement)
+   ===================================================================== */
+const music = {
+  menuTrack: 'audio/menu.m4a',
+  raceTracks: ['audio/race-1.m4a', 'audio/race-2.m4a'],
+  el: null, cur: '', want: '', unlocked: false, raceTurn: 0, tickId: 0, failed: {},
+  level(){
+    const st = (typeof settings === 'function') ? settings() : { master:80, music:70 };
+    const m = (st && st.music != null) ? st.music : 70;
+    const vol = clamp(m/100, 0, 1) * clamp(((st && st.master != null) ? st.master : 80)/100, 0, 1);
+    return clamp(vol * (audio && audio.on ? 1 : 0) * 0.9, 0, 1);
+  },
+  start(){ if(!this.tickId) this.tickId = setInterval(() => this.tick(), 80); },
+  tick(){ if(this.el && this.cur) this.el.volume = this.level(); },
+  create(src){
+    const a = new Audio(src);
+    a.loop = true; a.preload = 'auto'; a.volume = this.level();
+    a.addEventListener('error', () => { this.failed[src] = true; if(this.cur === src){ this.cur = ''; } });
+    return a;
+  },
+  play(src){
+    this.start();
+    if(!src || this.failed[src]) return;
+    this.want = src;
+    if(!this.unlocked) return;
+    if(this.cur === src && this.el){
+      this.el.volume = this.level();
+      if(this.el.paused){ try{ this.el.play().catch(() => {}); }catch(e){} }
+      return;
+    }
+    const old = this.el;
+    const a = this.el = this.create(src);
+    this.cur = src;
+    try{ const pr = a.play(); if(pr && pr.catch) pr.catch(() => {}); }catch(e){}
+    if(old){ try{ old.pause(); old.removeAttribute('src'); old.load(); }catch(e){} }
+  },
+  unlock(){
+    if(this.unlocked) return;
+    this.unlocked = true;
+    this.start();
+    if(this.want) this.play(this.want);
+  },
+  menu(){ this.play(this.menuTrack); },
+  race(){
+    const list = this.raceTracks.filter(t => !this.failed[t]);
+    const t = list.length ? list[this.raceTurn % list.length] : '';
+    this.raceTurn++;
+    this.play(t);
+  }
+};
+
+['pointerdown','keydown','touchstart'].forEach(ev => window.addEventListener(ev, () => music.unlock(), { once:true, passive:true }));
+document.addEventListener('visibilitychange', () => {
+  const a = music.el; if(!a || !music.cur) return;
+  if(document.hidden) a.pause();
+  else if(music.want === music.cur){ try{ a.play().catch(() => {}); }catch(e){} }
+});
+
+/* =====================================================================
    8. ГАРАЖ / МЕНЮ
    ===================================================================== */
 
@@ -8700,7 +8760,7 @@ const audio = {
    ===================================================================== */
 const SAVE_KEY = 'nc_garage_v3';
 const START_MONEY = 6000;
-const DEFAULT_SETTINGS = { master:80, engine:100, tires:100, quality:'auto', cam:'normal', steer:100, body:'glb', flip:'1', camView:'orbit', flips:{} };
+const DEFAULT_SETTINGS = { master:80, music:70, engine:100, tires:100, quality:'auto', cam:'normal', steer:100, body:'glb', flip:'1', camView:'orbit', flips:{} };
 const CAR_PRICES = { spectr:0, raven:12000, kite:18000, vector:9000, atlas:24000, cobra:30000 };
 
 const TUNE = {
@@ -8810,6 +8870,7 @@ function sanitizeSettings(raw){
   if(num(raw.master, 0, 100)) base.master = Math.round(raw.master);
   if(num(raw.engine, 0, 100)) base.engine = Math.round(raw.engine);
   if(num(raw.tires, 0, 100)) base.tires = Math.round(raw.tires);
+  if(num(raw.music, 0, 100)) base.music = Math.round(raw.music);
   if(num(raw.steer, 60, 140)) base.steer = Math.round(raw.steer);
   if(raw.quality === 'auto' || raw.quality === '0' || raw.quality === '1' || raw.quality === '2') base.quality = raw.quality;
   if(raw.cam === 'near' || raw.cam === 'normal' || raw.cam === 'far') base.cam = raw.cam;
@@ -9126,6 +9187,7 @@ function renderSettings(){
     const b = $('#' + lab); if(b) b.textContent = val + unit;
   };
   pump('sMaster', 'sMasterV', st.master, '%');
+  pump('sMusic', 'sMusicV', st.music, '%');
   pump('sEngine', 'sEngineV', st.engine, '%');
   pump('sTires', 'sTiresV', st.tires, '%');
   pump('sSteer', 'sSteerV', st.steer, '%');
@@ -9157,7 +9219,8 @@ function openSettings(){
 }
 function closeSettings(){ const el = $('#settings'); if(el) el.classList.add('hidden'); }
 function bindSettings(){
-  const rows = [['sMaster','master','sMasterV','%'], ['sEngine','engine','sEngineV','%'],
+  const rows = [['sMaster','master','sMasterV','%'], ['sMusic','music','sMusicV','%'],
+                ['sEngine','engine','sEngineV','%'],
                 ['sTires','tires','sTiresV','%'], ['sSteer','steer','sSteerV','%']];
   for(const [id, key, lab, unit] of rows){
     const el = $('#' + id); if(!el) continue;
@@ -9621,6 +9684,7 @@ function buildRivals(){
 
 function startRace(){
   audio.init();
+  music.race();
   closeTune();
   closeCareer();
   closeSettings();
@@ -11091,6 +11155,7 @@ function goGarage(){
   camera.fov = camPreset(effectiveCamId()).fov; camera.updateProjectionMatrix();
   refreshCamLabels();
   updateStartLabel();
+  music.menu();
 }
 
 function modeInfo(m){
@@ -11297,6 +11362,7 @@ camera.position.set(12.5, 4.4, 0);
 $('#loading').classList.add('hidden');
 $('#menu').classList.remove('hidden');
 a11yInit();
+music.menu();
 
 // на случай, если three не пришёл — показать понятную ошибку
 window.addEventListener('error', (e) => {
@@ -11306,6 +11372,8 @@ window.addEventListener('error', (e) => {
   }
 });
 window.__ncBooted = true;
+window.__ncMusic = music;
+window.__ncG = () => ({state:game.state, mode:game.mode});
 requestAnimationFrame(frame);
 </script>
 </body>
